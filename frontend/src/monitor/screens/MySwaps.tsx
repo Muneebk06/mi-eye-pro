@@ -1,67 +1,164 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import {
+  SwapItem,
+  fmtIsoDate,
+  fmtTimeRange,
+  scheduleApi,
+} from '@/lib/api';
 import { Screen } from '../types';
-import { Swap, TEACHER, classLabel, fmtDate, scheduleOn } from '../data';
-import { useSwaps } from '../SwapContext';
 import Header from '../components/Header';
+
+interface Props {
+  navigate: (s: Screen) => void;
+  onSwapsChanged?: () => void;
+}
 
 const TAG = { pending: 'tag-amber', accepted: 'tag-green', declined: 'tag-red', applied: 'tag-green' } as const;
 const LABEL = { pending: 'Pending', accepted: 'Accepted', declined: 'Declined', applied: 'Applied' } as const;
 
-export function SwapActions({ swap, onDecide }: { swap: Swap; onDecide: (d: 'accepted' | 'declined') => void }) {
-  return (
-    <div className="grid grid-cols-2 gap-2 mt-3">
-      <button className="btn btn-secondary !text-red-700 !border-red-200" onClick={() => onDecide('declined')}>Decline</button>
-      <button className="btn" onClick={() => onDecide('accepted')}>Accept</button>
-    </div>
-  );
-}
+export default function MySwaps({ navigate, onSwapsChanged }: Props) {
+  const [tab, setTab] = useState<'sent' | 'received'>('received');
+  const [swaps, setSwaps] = useState<SwapItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [busyId, setBusyId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-export default function MySwaps({ navigate }: { navigate: (s: Screen) => void }) {
-  const { swaps, decide } = useSwaps();
-  const [tab, setTab] = useState<'sent' | 'received'>('sent');
-  const sent = swaps.filter(w => w.kind !== 'reschedule' && w.fromTeacher === TEACHER);
-  const received = swaps.filter(w => w.kind !== 'reschedule' && w.toTeacher === TEACHER && w.status !== 'applied');
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const list = await scheduleApi.listSwaps();
+      setSwaps(list.filter(w => w.change_type !== 'reschedule'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load swaps');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const handleRespond = async (changeId: number, decision: 'accepted' | 'declined') => {
+    if (busyId !== null) return;
+    setBusyId(changeId);
+    setError(null);
+    try {
+      const updated = await scheduleApi.respondSwap(changeId, decision);
+      setSwaps(prev => prev.map(w => (w.change_id === changeId ? updated : w)));
+      onSwapsChanged?.();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to respond to swap');
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const sent = swaps.filter(w => w.direction === 'sent');
+  const received = swaps.filter(w => w.direction === 'received');
   const list = tab === 'sent' ? sent : received;
 
   return (
     <div className="pb-6">
       <Header title="My Swaps" onBack={() => navigate('myClasses')} />
       <div className="px-4 pt-4 space-y-3">
-        <div className="grid seg grid grid-cols-2">
+        <div className="grid seg grid-cols-2">
           {([['sent', `Sent (${sent.length})`], ['received', `Received (${received.length})`]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setTab(k)} className="seg-btn" style={{ background: tab === k ? '#166534' : 'transparent', color: tab === k ? '#fff' : '#64748B' }}>{l}</button>
+            <button
+              key={k}
+              onClick={() => setTab(k)}
+              className="seg-btn"
+              style={{ background: tab === k ? '#166534' : 'transparent', color: tab === k ? '#fff' : '#64748B' }}
+            >
+              {l}
+            </button>
           ))}
         </div>
-        {list.length === 0 && <div className="card text-sm text-gray-500 text-center">{tab === 'sent' ? 'You have not sent any swap requests.' : 'No swap requests received.'}</div>}
-        {list.map(w => {
-          const other = tab === 'sent' ? w.toTeacher : w.fromTeacher;
-          const mine = tab === 'sent' ? w.from : w.to;
-          const theirs = tab === 'sent' ? w.to : w.from;
-          const a = mine && scheduleOn(w.iso, []).find(o => o.section === mine.section && o.code === mine.code);
-          const b = theirs && scheduleOn(w.iso, []).find(o => o.section === theirs.section && o.code === theirs.code);
-          const route = w.kind === 'venue' ? (tab === 'sent' ? `${w.fromVenue} to ${w.venue}` : `${w.venue} to ${w.fromVenue}`) : '';
-          return (
-            <div key={w.id} className="card">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-gray-900">{w.kind === 'venue' ? 'Venue' : 'Time'} · {fmtDate(w.iso)}</span>
-                <span className={`tag ${TAG[w.status]}`}>{LABEL[w.status]}</span>
-              </div>
-              {route && <div className="text-sm font-semibold text-gray-900 mt-2">{route}</div>}
-              {w.to && <div className="text-xs text-gray-500 mt-2">{tab === 'sent' ? 'To' : 'From'} <b className="text-gray-900">{other}</b></div>}
-              <div className="text-xs text-gray-600 mt-1">
-                {mine ? <>Your {classLabel(mine)} {a && `(${a.venue})`}{theirs && <> with {classLabel(theirs)} {b && `(${b.venue})`}</>}</> : <>Your {classLabel(w.from)} moved to {w.venue}</>}
-              </div>
-              {(w.status === 'accepted' || w.status === 'applied') && <div className="text-xs font-semibold mt-2" style={{ color: '#166534' }}>Applied to {fmtDate(w.iso)} only</div>}
-              {w.status === 'pending' && tab === 'received' && <SwapActions swap={w} onDecide={d => decide(w.id, d)} />}
-              {w.status === 'pending' && tab === 'sent' && (
-                <div className="mt-3 rounded-xl border border-dashed border-gray-300 p-3">
-                  <div className="text-xs text-gray-500 font-semibold">Prototype only: answer as {other}</div>
-                  <SwapActions swap={w} onDecide={d => decide(w.id, d)} />
+
+        {error && <div className="card border-red-200 bg-red-50 text-sm text-red-700">{error}</div>}
+        {loading && <div className="card text-sm text-gray-500 text-center">Loading swaps…</div>}
+
+        {!loading && list.length === 0 && (
+          <div className="card text-sm text-gray-500 text-center">
+            {tab === 'sent' ? 'You have not sent any swap requests.' : 'No swap requests received.'}
+          </div>
+        )}
+
+        {!loading &&
+          list.map(w => {
+            const otherName = tab === 'sent' ? w.target_teacher_name : w.requested_by_name;
+            const mine = tab === 'sent' ? w.from_session : w.to_session;
+            const theirs = tab === 'sent' ? w.to_session : w.from_session;
+            const swapDate = mine?.session_date ?? w.target_date;
+            const route =
+              w.change_type === 'venue' && w.from_venue_code && w.target_venue_code
+                ? tab === 'sent'
+                  ? `${w.from_venue_code} → ${w.target_venue_code}`
+                  : `${w.target_venue_code} → ${w.from_venue_code}`
+                : '';
+
+            return (
+              <div key={w.change_id} className="card">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-gray-900">
+                    {w.change_type === 'venue' ? 'Venue' : 'Time'} · {fmtIsoDate(swapDate)}
+                  </span>
+                  <span className={`tag ${TAG[w.status]}`}>{LABEL[w.status]}</span>
                 </div>
-              )}
-            </div>
-          );
-        })}
+
+                {route && <div className="text-sm font-semibold text-gray-900 mt-2">{route}</div>}
+
+                {otherName && (
+                  <div className="text-xs text-gray-500 mt-2">
+                    {tab === 'sent' ? 'To' : 'From'} <b className="text-gray-900">{otherName}</b>
+                  </div>
+                )}
+
+                <div className="text-xs text-gray-600 mt-1 space-y-0.5">
+                  {mine && (
+                    <div>
+                      Your class: <b>{mine.course_code}</b> ({mine.section_code}) · {fmtIsoDate(mine.session_date)}{' '}
+                      {fmtTimeRange(mine.scheduled_start, mine.scheduled_end)} · {mine.venue_code}
+                    </div>
+                  )}
+                  {theirs && (
+                    <div>
+                      With: <b>{theirs.course_code}</b> ({theirs.section_code}) · {fmtIsoDate(theirs.session_date)}{' '}
+                      {fmtTimeRange(theirs.scheduled_start, theirs.scheduled_end)} · {theirs.venue_code}
+                    </div>
+                  )}
+                </div>
+
+                {(w.status === 'accepted' || w.status === 'applied') && (
+                  <div className="text-xs font-semibold mt-2" style={{ color: '#166534' }}>
+                    Applied to {fmtIsoDate(swapDate)} only
+                  </div>
+                )}
+
+                {w.status === 'pending' && tab === 'received' && (
+                  <div className="grid grid-cols-2 gap-2 mt-3">
+                    <button
+                      type="button"
+                      disabled={busyId === w.change_id}
+                      className="btn btn-secondary !text-red-700 !border-red-200"
+                      onClick={() => handleRespond(w.change_id, 'declined')}
+                    >
+                      Decline
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busyId === w.change_id}
+                      className="btn"
+                      onClick={() => handleRespond(w.change_id, 'accepted')}
+                    >
+                      Accept
+                    </button>
+                  </div>
+                )}
+              </div>
+            );
+          })}
       </div>
     </div>
   );

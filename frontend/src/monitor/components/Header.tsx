@@ -43,9 +43,11 @@ export default function Header({ title, onBack, onNotifications, onMenu, showMen
           {onNotifications && (
             <button onClick={onNotifications} aria-label="Notifications" className={`${iconBtn} -mr-2`}>
               <Icon name="bell" />
-              {bell > 0
-                ? <span className="absolute top-1.5 right-1 min-w-4 h-4 px-1 bg-red-500 rounded-full text-[11px] font-semibold leading-4 text-center ring-2 ring-[#166534]">{bell}</span>
-                : <span className="absolute top-2.5 right-3 w-2 h-2 bg-red-500 rounded-full ring-2 ring-[#166534]" />}
+              {bell > 0 && (
+                <span className="absolute top-1.5 right-1 min-w-4 h-4 px-1 bg-red-500 rounded-full text-[11px] font-semibold leading-4 text-center ring-2 ring-[#166534]">
+                  {bell > 99 ? '99+' : bell}
+                </span>
+              )}
             </button>
           )}
         </div>
