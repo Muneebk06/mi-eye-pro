@@ -12,6 +12,7 @@ import {
 } from '@/lib/api';
 import { Role, Screen } from './types';
 
+import { UnreadCountCtx } from './components/Header';
 import BottomNav from './components/BottomNav';
 import Login from './screens/Login';
 import StudentDashboard from './screens/StudentDashboard';
@@ -45,9 +46,6 @@ import AppDrawer, { DrawerItem } from './components/AppDrawer';
 import StudentManagement from './screens/StudentManagement';
 import AdminAttendance from './screens/AdminAttendance';
 import StudentAttendanceDetail from './screens/StudentAttendanceDetail';
-import { SwapCtx } from './SwapContext';
-import { Remark, RemarkCtx } from './RemarkContext';
-import { ReportRow, TODAY, Swap, SwapSide } from './data';
 
 const ALLOWED: Record<Screen, Role[]> = {
   login: ['teacher', 'student', 'admin', 'director'],
@@ -109,21 +107,17 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
   const [sessionCourseId, setSessionCourseId] = useState<number | 'all'>('all');
   const [remarkSessionId, setRemarkSessionId] = useState<number | null>(null);
   const [remarkBack, setRemarkBack] = useState<Screen>('notifications');
+  const [attStudentId, setAttStudentId] = useState<number | null>(null);
+  const [chrSessionId, setChrSessionId] = useState<number | null>(null);
+  const [reportsTab, setReportsTab] = useState<'chr' | 'activity'>('chr');
+  const [reportsDate, setReportsDate] = useState('');
+  const chrScroll = useRef<number | null>(null);
 
   // Drawer & preferences
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pushEnabled, setPushEnabled] = useState<boolean>(() => (session.getToken() ? session.getUser()?.push_enabled ?? true : true));
   const [sessionsInit, setSessionsInit] = useState<{ tab: 'sessions' | 'disputes'; k: number }>({ tab: 'sessions', k: 0 });
   const [pwBack, setPwBack] = useState<Screen>('dashboard');
-
-  // Temporary state retained for Admin/Director screens wired in Sprint 3B
-  const [legacySwaps] = useState<Swap[]>([]);
-  const [legacyRemarks, setLegacyRemarks] = useState<Remark[]>([]);
-  const [attArid, setAttArid] = useState<string | null>(null);
-  const [chrRow, setChrRow] = useState<ReportRow | null>(null);
-  const [reportsTab, setReportsTab] = useState<'chr' | 'activity'>('chr');
-  const [reportsDate, setReportsDate] = useState(TODAY);
-  const chrScroll = useRef<number | null>(null);
 
   const refreshLiveCounters = useCallback(async (activeRole: Role | null) => {
     if (!activeRole || !session.getToken()) return;
@@ -149,34 +143,15 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
     setUnreadCount(badges.unread_notifications);
   }, []);
 
-  // Legacy context callbacks kept strictly for untouched Director screens until Sprint 3B
-  const legacySendSwap = (_kind: 'venue' | 'time', _iso: string, _from: SwapSide, _to: SwapSide) => {};
-  const legacyReschedule = () => false;
-  const legacyDecideSwap = () => {};
-  const legacySendRemark = async (row: ReportRow, text: string) => {
-    if (legacyRemarks.some(m => m.id === row.id)) return;
-    setLegacyRemarks(p => [
-      ...p,
-      { id: row.id, iso: row.iso, section: row.section, code: row.code, teachers: [row.teacher], text, sentAt: Date.now(), status: 'delivered' },
-    ]);
-  };
-  const legacyMarkSeen = (id: string) =>
-    setLegacyRemarks(p => p.map(m => (m.id === id && m.status === 'delivered' ? { ...m, status: 'seen' } : m)));
-
   const openRemarkBySession = useCallback((sessionId: number, from: Screen) => {
     setRemarkSessionId(sessionId);
     setRemarkBack(from);
     setScreen('remark');
   }, []);
 
-  const legacyOpenRemark = (id: string, from: Screen) => {
-    const parsed = Number(id);
-    if (!Number.isNaN(parsed) && parsed > 0) openRemarkBySession(parsed, from);
-  };
-
-  const openChr = (r: ReportRow) => {
+  const openChr = (sessionId: number) => {
     chrScroll.current = window.scrollY;
-    setChrRow(r);
+    setChrSessionId(sessionId);
     setScreen('chrDetail');
   };
 
@@ -259,6 +234,8 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
     setSwapTarget(null);
     setRescheduleTarget(null);
     setRemarkSessionId(null);
+    setAttStudentId(null);
+    setChrSessionId(null);
   };
 
   const navigate = (s: Screen) => {
@@ -469,7 +446,7 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
         return <MySwaps navigate={navigate} onSwapsChanged={() => refreshLiveCounters(role)} />;
 
       case 'chrDetail':
-        return <ClassDetail navigate={navigate} row={chrRow} />;
+        return <ClassDetail navigate={navigate} sessionId={chrSessionId} />;
 
       case 'remark':
         return (
@@ -483,19 +460,21 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
 
       case 'studentMgmt':
         return <StudentManagement navigate={navigate} />;
+
       case 'attendance':
         return (
           <AdminAttendance
             navigate={navigate}
             onMenu={openMenu}
-            onOpenStudent={a => {
-              setAttArid(a);
+            onOpenStudent={sid => {
+              setAttStudentId(sid);
               setScreen('studentAttendance');
             }}
           />
         );
+
       case 'studentAttendance':
-        return <StudentAttendanceDetail navigate={navigate} arid={attArid} />;
+        return <StudentAttendanceDetail navigate={navigate} studentId={attStudentId} />;
 
       case 'alerts':
         return <Alerts navigate={navigate} onResolved={() => refreshLiveCounters(role)} />;
@@ -509,30 +488,28 @@ export default function App({ initialRole = null, initialScreen = 'dashboard' }:
   };
 
   return (
-    <SwapCtx.Provider value={{ swaps: legacySwaps, send: legacySendSwap, reschedule: legacyReschedule, decide: legacyDecideSwap }}>
-      <RemarkCtx.Provider value={{ remarks: legacyRemarks, bell: unreadCount, send: legacySendRemark, markSeen: legacyMarkSeen, openRemark: legacyOpenRemark }}>
-        <div className={role ? 'workspace signed-in' : 'workspace'}>
-          <div className="flex flex-col min-h-screen">
-            <div className="screen-content flex-1" data-screen={current}>
-              {render()}
-            </div>
-            {showBottomNav && <BottomNav current={current} role={role!} navigate={navigate} />}
+    <UnreadCountCtx.Provider value={unreadCount}>
+      <div className={role ? 'workspace signed-in' : 'workspace'}>
+        <div className="flex flex-col min-h-screen">
+          <div className="screen-content flex-1" data-screen={current}>
+            {render()}
           </div>
-          {role && (
-            <AppDrawer
-              open={drawerOpen}
-              pushEnabled={pushEnabled}
-              name={drawerWho[role].name}
-              roleLine={drawerWho[role].line}
-              items={drawerItems}
-              onClose={() => setDrawerOpen(false)}
-              onNavigate={navigate}
-              onTogglePush={handleTogglePush}
-              onLogout={logout}
-            />
-          )}
+          {showBottomNav && <BottomNav current={current} role={role!} navigate={navigate} />}
         </div>
-      </RemarkCtx.Provider>
-    </SwapCtx.Provider>
+        {role && (
+          <AppDrawer
+            open={drawerOpen}
+            pushEnabled={pushEnabled}
+            name={drawerWho[role].name}
+            roleLine={drawerWho[role].line}
+            items={drawerItems}
+            onClose={() => setDrawerOpen(false)}
+            onNavigate={navigate}
+            onTogglePush={handleTogglePush}
+            onLogout={logout}
+          />
+        )}
+      </div>
+    </UnreadCountCtx.Provider>
   );
 }
