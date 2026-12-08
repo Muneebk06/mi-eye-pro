@@ -2,9 +2,12 @@ import os
 import sys
 from pathlib import Path
 
-RAW_DATA_DIR = Path(os.environ.get("MEYE_DATASET_RAW", r"C:\Users\Muneeb\PycharmProjects\Fyp_model\DataSet"))
-CURATED_DIR = Path(os.environ.get("MEYE_DATASET_CURATED", r"C:\Users\Muneeb\PycharmProjects\Fyp_model\dataset_curated"))
-OUTPUT_ROOT = Path(os.environ.get("MEYE_OUTPUT_DIR", r"C:\Users\Muneeb\PycharmProjects\Fyp_model\outputs\teacher_runs"))
+# Resolved relative to the mi_eye-pro repo root; override with MEYE_* env vars.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+RAW_DATA_DIR = Path(os.environ.get("MEYE_DATASET_RAW", REPO_ROOT / "dataset" / "DataSet"))
+CURATED_DIR = Path(os.environ.get("MEYE_DATASET_CURATED", REPO_ROOT / "dataset" / "dataset_curated"))
+OUTPUT_ROOT = Path(os.environ.get("MEYE_OUTPUT_DIR", REPO_ROOT / "backend" / "storage" / "outputs" / "teacher_runs"))
 GALLERY_PATH = OUTPUT_ROOT / "teacher_gallery.npz"
 MODELS_DIR = OUTPUT_ROOT / "_models"
 

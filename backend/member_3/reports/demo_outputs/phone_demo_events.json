@@ -1,0 +1,452 @@
+{
+  "module": "phone_detection",
+  "video": "dataset/student_videos/train/03_front_IMG_7404.mov",
+  "model": "yolo11m.pt",
+  "pose_model": "yolo11n-pose.pt",
+  "imgsz": 1280,
+  "conf": 0.25,
+  "filter_mode": "hybrid",
+  "device": "0",
+  "frames_processed": 1815,
+  "avg_fps": 3.79,
+  "frames_with_confirmed_phone_use": 1380,
+  "frames_with_candidate_phone": 1509,
+  "filtered_false_positive_candidates": 48,
+  "max_concurrent_confirmed_students": 4,
+  "event_count": 72,
+  "events": [
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 6.001,
+      "confidence": 0.2792
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 6.967,
+      "confidence": 0.2677
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 7.334,
+      "confidence": 0.4865
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 8.568,
+      "confidence": 0.3228
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 8.868,
+      "confidence": 0.291
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 9.668,
+      "confidence": 0.3179
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 10.068,
+      "confidence": 0.3076
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 10.601,
+      "confidence": 0.4413
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 11.335,
+      "confidence": 0.3324
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 12.101,
+      "confidence": 0.3816
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 12.301,
+      "confidence": 0.3417
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 12.601,
+      "confidence": 0.4174
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 13.468,
+      "confidence": 0.2987
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 13.868,
+      "confidence": 0.5167
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 15.202,
+      "confidence": 0.2755
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 16.035,
+      "confidence": 0.274
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 57,
+      "timestamp": 16.468,
+      "confidence": 0.271
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 17.335,
+      "confidence": 0.2839
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 57,
+      "timestamp": 17.335,
+      "confidence": 0.3415
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 57,
+      "timestamp": 17.702,
+      "confidence": 0.2827
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 18.135,
+      "confidence": 0.268
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 18.169,
+      "confidence": 0.8043
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 57,
+      "timestamp": 19.035,
+      "confidence": 0.3011
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 19.702,
+      "confidence": 0.7507
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 57,
+      "timestamp": 20.202,
+      "confidence": 0.3214
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 20.969,
+      "confidence": 0.5858
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 57,
+      "timestamp": 21.036,
+      "confidence": 0.2896
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 22.369,
+      "confidence": 0.5101
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 22.502,
+      "confidence": 0.6846
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 23.269,
+      "confidence": 0.5327
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 23.636,
+      "confidence": 0.5321
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 24.436,
+      "confidence": 0.3076
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 24.703,
+      "confidence": 0.3038
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 25.569,
+      "confidence": 0.285
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 25.803,
+      "confidence": 0.2774
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 232,
+      "timestamp": 30.337,
+      "confidence": 0.5437
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 31.703,
+      "confidence": 0.6458
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 32.57,
+      "confidence": 0.3581
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 33.404,
+      "confidence": 0.3199
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 57,
+      "timestamp": 33.837,
+      "confidence": 0.2824
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 57,
+      "timestamp": 34.637,
+      "confidence": 0.2993
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 34.804,
+      "confidence": 0.4099
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 35.204,
+      "confidence": 0.321
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 35.904,
+      "confidence": 0.371
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 36.071,
+      "confidence": 0.4411
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 36.237,
+      "confidence": 0.5473
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 36.771,
+      "confidence": 0.3161
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 232,
+      "timestamp": 37.537,
+      "confidence": 0.4454
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 37.737,
+      "confidence": 0.5148
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 232,
+      "timestamp": 38.871,
+      "confidence": 0.2748
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 283,
+      "timestamp": 39.138,
+      "confidence": 0.3469
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 5,
+      "timestamp": 39.338,
+      "confidence": 0.3141
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 283,
+      "timestamp": 40.004,
+      "confidence": 0.3161
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 232,
+      "timestamp": 41.105,
+      "confidence": 0.307
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 5,
+      "timestamp": 41.371,
+      "confidence": 0.3079
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 41.471,
+      "confidence": 0.2805
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 42.571,
+      "confidence": 0.3119
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 42.905,
+      "confidence": 0.3132
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 44.805,
+      "confidence": 0.3378
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 232,
+      "timestamp": 47.372,
+      "confidence": 0.4528
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 48.505,
+      "confidence": 0.4018
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 232,
+      "timestamp": 49.339,
+      "confidence": 0.359
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 50.139,
+      "confidence": 0.6279
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 3,
+      "timestamp": 50.739,
+      "confidence": 0.4251
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 54.439,
+      "confidence": 0.7025
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 55.273,
+      "confidence": 0.4511
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 56.406,
+      "confidence": 0.4035
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 57.24,
+      "confidence": 0.324
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 57.54,
+      "confidence": 0.2939
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 3,
+      "timestamp": 57.54,
+      "confidence": 0.4959
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 1,
+      "timestamp": 58.84,
+      "confidence": 0.2923
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 1,
+      "timestamp": 59.873,
+      "confidence": 0.3412
+    }
+  ],
+  "output_video": "C:\\Users\\Muneeb\\Projects\\mi_eye-pro\\backend\\member_3\\reports\\demo_outputs\\phone_demo.mp4"
+}

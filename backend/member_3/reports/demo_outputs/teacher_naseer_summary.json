@@ -1,0 +1,91 @@
+{
+  "person_id": 1,
+  "config_path": "03_board_naseer_zones.json",
+  "durations": {
+    "whiteboard_area": 0.0,
+    "podium_area": 0.0,
+    "student_area": 0.0,
+    "other": 75.963,
+    "unknown": 0.067,
+    "overlapping_zones": 0.0
+  },
+  "percentages": {
+    "whiteboard_area": 0.0,
+    "podium_area": 0.0,
+    "student_area": 0.0,
+    "other": 99.91,
+    "unknown": 0.09,
+    "overlapping_zones": 0.0
+  },
+  "total_duration": 76.03,
+  "event_count": 12,
+  "events": [
+    {
+      "type": "zone_changed",
+      "timestamp": 0.067,
+      "from_zone": "unknown",
+      "to_zone": "other"
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 1.067,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_end",
+      "timestamp": 1.601,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 3.668,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_end",
+      "timestamp": 12.205,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 13.339,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_end",
+      "timestamp": 15.74,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 16.873,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_end",
+      "timestamp": 23.943,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 27.277,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_end",
+      "timestamp": 38.415,
+      "person_id": 1
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 41.083,
+      "person_id": 1
+    }
+  ],
+  "module": "teacher_tracking",
+  "video": "dataset/teacher_videos/train/03_board_naseer.mp4",
+  "device": "0",
+  "frames_processed": 1141,
+  "avg_fps": 10.34,
+  "output_video": "C:\\Users\\Muneeb\\Projects\\mi_eye-pro\\backend\\member_3\\reports\\demo_outputs\\teacher_naseer_demo.mp4"
+}

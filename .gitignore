@@ -27,3 +27,9 @@ enrollment_photos/
 # Local IDE metadata & machine env backups
 .idea/
 backups/
+
+# Runtime media produced by the API / CV server (keep folder skeleton only)
+backend/storage/*/*
+!backend/storage/*/.gitkeep
+
+*.rar

@@ -95,7 +95,7 @@ def build_chr_report(
 
         late_min = round(max(0.0, (actual_in_dt - sched_start_dt).total_seconds() / 60.0), 2)
         early_min = round(max(0.0, (sched_end_dt - actual_out_dt).total_seconds() / 60.0), 2)
-        held_status = "Late" if late_min > config.GRACE_LATE_MINUTES else "Held on Time"
+        held_status = "Late" if late_min > config.GRACE_LATE_MINUTES else "Held On Time"
 
         entry_observed = first_sec > config.EDGE_OBSERVE_SEC
         exit_observed = last_sec < max(0.0, clip_dur - config.EDGE_OBSERVE_SEC)

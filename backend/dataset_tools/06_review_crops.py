@@ -7,9 +7,9 @@ from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 
 FIELDS = "crop_file preview_file source_video timestamp_sec det_score blur_score bbox assigned_id view_type".split()
-DEFAULT = Path(r"C:\Users\Muneeb\PycharmProjects\Fyp_model\dataset_curated")
+DEFAULT = Path(__import__("os").environ.get("MEYE_DATASET_CURATED", Path(__file__).resolve().parents[2] / "dataset" / "dataset_curated"))
 PAGE = """<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MEye-Pro · Crop review</title><style>
+<title>MEye-Pro Â· Crop review</title><style>
 *{box-sizing:border-box}body{margin:18px auto;padding:0 18px;max-width:1280px;background:#f4f7f8;color:#172b32;font:15px/1.4 system-ui}
 header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 header{margin-bottom:12px}h1{font-size:1.45rem;margin:0}main{background:#fff;padding:18px;border-radius:12px;box-shadow:0 1px 4px #0001}
@@ -24,7 +24,7 @@ button{cursor:pointer}button:hover,button:focus-visible{background:#dcf2ed;borde
 .pill{border-radius:999px;padding:5px 13px;font-size:.92rem}.pill.active{background:#175c4f;color:#fff;border-color:#175c4f}
 #msg{color:#a13514;margin:8px 0 0;min-height:1.2em}.hint{color:#52666d;font-size:.86rem}nav{margin-top:12px}
 @media(max-width:720px){.images{grid-template-columns:1fr}#crop{height:210px}}
-</style><header><div><h1>MEye-Pro · Crop review</h1><span id="progress" class="hint"></span></div>
+</style><header><div><h1>MEye-Pro Â· Crop review</h1><span id="progress" class="hint"></span></div>
 <label>Show <select id="filter"><option value="unlabeled_photos">Unlabeled (Photos First)</option><option value="unlabeled">Unlabeled (CSV Order)</option><option value="photos">Enrollment Photos Only</option><option value="all">All</option></select></label></header>
 <div id="targets" class="targets" aria-live="polite"></div>
 <main><section id="panel"><div class="images"><figure><figcaption id="face"></figcaption><img id="crop" alt="Candidate face"></figure>
@@ -33,8 +33,8 @@ button{cursor:pointer}button:hover,button:focus-visible{background:#dcf2ed;borde
 <div class="pills"><strong>View:</strong><span id="views" class="pills" style="margin:0"></span></div>
 <div id="buttons" class="buttons"></div>
 <div class="row"><form id="custom"><label>Custom ID <input id="identity" placeholder="student:Abdullah_Farooqi" required></label> <button>Assign ID</button></form>
-<span class="hint">Shortcuts: 1–5 presets · u unknown · s skip · ←/→ prev/next</span></div>
-<nav><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></nav></section>
+<span class="hint">Shortcuts: 1â€“5 presets Â· u unknown Â· s skip Â· â†/â†’ prev/next</span></div>
+<nav><button id="prev">â† Previous</button><span id="position"></span><button id="next">Next â†’</button></nav></section>
 <p id="empty" hidden>No crops in this view.</p><p id="msg" role="status"></p></main>
 <script>
 const el=id=>document.getElementById(id),TARGET=4;
@@ -60,7 +60,7 @@ function renderTargets(){
   const b=document.createElement('span');b.className='badge'+(n>=TARGET?' ready':'');
   b.textContent=id.split(':').pop()+': '+n+'/'+TARGET;el('targets').append(b);
  }
- if(unk||skp){const b=document.createElement('span');b.className='badge muted';b.textContent='unknown: '+unk+' · skip: '+skp;el('targets').append(b)}
+ if(unk||skp){const b=document.createElement('span');b.className='badge muted';b.textContent='unknown: '+unk+' Â· skip: '+skp;el('targets').append(b)}
 }
 function render(){
  syncExtras();renderTargets();
@@ -193,7 +193,7 @@ if __name__ == "__main__":
     load(metadata)
     with HTTPServer(("127.0.0.1", args.port), Review) as server:
         server.metadata = metadata
-        print(f"Open http://127.0.0.1:{server.server_port} · Ctrl+C to stop", flush=True)
+        print(f"Open http://127.0.0.1:{server.server_port} Â· Ctrl+C to stop", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

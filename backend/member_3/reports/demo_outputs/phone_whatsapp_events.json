@@ -1,0 +1,158 @@
+{
+  "module": "phone_detection",
+  "video": "dataset/student_videos/train/04_front_whatsapp.mp4",
+  "model": "yolo11m.pt",
+  "pose_model": "yolo11n-pose.pt",
+  "imgsz": 1280,
+  "conf": 0.25,
+  "filter_mode": "hybrid",
+  "device": "0",
+  "frames_processed": 321,
+  "avg_fps": 5.66,
+  "frames_with_confirmed_phone_use": 159,
+  "frames_with_candidate_phone": 167,
+  "filtered_false_positive_candidates": 0,
+  "max_concurrent_confirmed_students": 2,
+  "event_count": 23,
+  "events": [
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 1.502,
+      "confidence": 0.2898
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 2.803,
+      "confidence": 0.2984
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 4.004,
+      "confidence": 0.359
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 4.905,
+      "confidence": 0.316
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 5.606,
+      "confidence": 0.3227
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 7.608,
+      "confidence": 0.3962
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 8.209,
+      "confidence": 0.2713
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 66,
+      "timestamp": 10.911,
+      "confidence": 0.7099
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 11.112,
+      "confidence": 0.3601
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 66,
+      "timestamp": 12.012,
+      "confidence": 0.4284
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 66,
+      "timestamp": 13.214,
+      "confidence": 0.3988
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 18.319,
+      "confidence": 0.4159
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 19.62,
+      "confidence": 0.3955
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 2,
+      "timestamp": 19.921,
+      "confidence": 0.2946
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 2,
+      "timestamp": 20.721,
+      "confidence": 0.3556
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 21.723,
+      "confidence": 0.3414
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 22.924,
+      "confidence": 0.3035
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 23.324,
+      "confidence": 0.2781
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 25.426,
+      "confidence": 0.2828
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 26.127,
+      "confidence": 0.4899
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 27.228,
+      "confidence": 0.3829
+    },
+    {
+      "type": "phone_usage_start",
+      "person_id": 4,
+      "timestamp": 27.829,
+      "confidence": 0.2896
+    },
+    {
+      "type": "phone_usage_end",
+      "person_id": 4,
+      "timestamp": 28.93,
+      "confidence": 0.3289
+    }
+  ],
+  "output_video": "C:\\Users\\Muneeb\\Projects\\mi_eye-pro\\backend\\member_3\\reports\\demo_outputs\\phone_whatsapp_demo.mp4"
+}

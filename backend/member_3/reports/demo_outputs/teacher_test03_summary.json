@@ -1,0 +1,71 @@
+{
+  "person_id": 4,
+  "config_path": "test_03_board_podium_IMG_7410_zones.json",
+  "durations": {
+    "whiteboard_area": 0.0,
+    "podium_area": 4.667,
+    "student_area": 0.0,
+    "other": 5.269,
+    "unknown": 0.05,
+    "overlapping_zones": 0.0
+  },
+  "percentages": {
+    "whiteboard_area": 0.0,
+    "podium_area": 46.73,
+    "student_area": 0.0,
+    "other": 52.76,
+    "unknown": 0.5,
+    "overlapping_zones": 0.0
+  },
+  "total_duration": 9.986,
+  "event_count": 7,
+  "events": [
+    {
+      "type": "zone_changed",
+      "timestamp": 0.05,
+      "from_zone": "unknown",
+      "to_zone": "podium_area"
+    },
+    {
+      "type": "zone_changed",
+      "timestamp": 4.516,
+      "from_zone": "podium_area",
+      "to_zone": "other"
+    },
+    {
+      "type": "zone_changed",
+      "timestamp": 5.972,
+      "from_zone": "other",
+      "to_zone": "podium_area"
+    },
+    {
+      "type": "zone_changed",
+      "timestamp": 6.122,
+      "from_zone": "podium_area",
+      "to_zone": "other"
+    },
+    {
+      "type": "zone_changed",
+      "timestamp": 6.825,
+      "from_zone": "other",
+      "to_zone": "podium_area"
+    },
+    {
+      "type": "zone_changed",
+      "timestamp": 6.875,
+      "from_zone": "podium_area",
+      "to_zone": "other"
+    },
+    {
+      "type": "board_usage_start",
+      "timestamp": 7.929,
+      "person_id": 4
+    }
+  ],
+  "module": "teacher_tracking",
+  "video": "dataset/teacher_videos/test/test_03_board_podium_IMG_7410.mov",
+  "device": "0",
+  "frames_processed": 200,
+  "avg_fps": 4.49,
+  "output_video": "C:\\Users\\Muneeb\\Projects\\mi_eye-pro\\backend\\member_3\\reports\\demo_outputs\\teacher_test03_demo.mp4"
+}

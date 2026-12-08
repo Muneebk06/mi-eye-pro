@@ -69,8 +69,8 @@ LOCAL_STUDENT_INFO = {
         "Sampled dev frames confirm active phone use (~20-32s, front-right student) alongside writing, page turning, and hand-near-face negatives; needs exact GT timestamps.",
     ),
     "04_front_whatsapp.mp4": (
-        "negative", False,
-        "Sampled dev frames show writing, hand-on-chin negative, and unused phone lying flat on desk edge; full clip needs continuous verification.",
+        "mixed", False,
+        "Sampled dev frames show writing, hand-on-chin negative, unused phone flat on desk edge, AND active handheld phone use at clip_04_t20.000s.jpg; corrected negative->mixed (unverified until full manual review).",
     ),
 }
 
@@ -861,7 +861,7 @@ def build_manifests_and_issues(
                 "supplementary_status": "READY (with leakage caveat)",
                 "implementation_ready": True,
                 "quantitative_eval_ready": False,
-                "reason": "Primary dev clip 03_front_IMG_7404.mov (active use), 02_front_IMG_7391.mov (aisle holder), and 04_front_whatsapp.mp4 (unused phone on desk + hand-on-chin + writing) cover core cases; near-face phone call clip and verified test GT CSV are missing.",
+                "reason": "Primary dev clip 03_front_IMG_7404.mov (active use >=20-44s), 02_front_IMG_7391.mov (aisle holder), and 04_front_whatsapp.mp4 (mixed: unused phone on desk + active handheld use at t20.000s + hand-on-chin + writing) cover core cases; near-face phone call clip and verified test GT CSV are missing.",
             },
             "continuous_phone_usage_video_testing": {
                 "primary_status": "PARTIALLY READY",
@@ -1062,7 +1062,7 @@ To add new BIIT clips later, place them in `dataset/teacher_videos/` or `dataset
     phone_readme = """# Module B — Student Phone Usage Detection Dataset
 
 - **`primary/`**: References BIIT local `student_videos/train` (`development`: 4 videos), `phone_frames/` (`71` extracted frames), and `student_videos/test` (`held_out_test`: 2 paired videos).
-  - Verified dev behavior observed: `03_front_IMG_7404.mov` (active handheld phone use ~20–32s + writing + hand-on-head), `02_front_IMG_7391.mov` (aisle phone holder + writing), `04_front_whatsapp.mp4` (unused phone lying flat on desk + chin-on-hand + writing), `01_front_IMG_7390.mov` (computer lab monitors occluding laps).
+  - Unverified dev behavior observed: `03_front_IMG_7404.mov` (active handheld phone use >=20–44s + writing + hand-on-head), `02_front_IMG_7391.mov` (aisle phone holder + writing), `04_front_whatsapp.mp4` (`mixed`: unused phone lying flat on desk + chin-on-hand + writing + active handheld phone use at `t20.000s`), `01_front_IMG_7390.mov` (computer lab monitors occluding laps).
 - **`supplementary/`**:
   - `roboflow_student_phone/`: 663 YOLOv8-labeled images (`phone_use` marks whole student/person behavior, not physical phone bounding box). Sequence overlap (`sample_1`, `sample_2`, `sample_3`) exists across train/valid/test.
   - `reading_writing/`: `912` SCB images (`270` shared with `classroom_movement`). Unverified for hidden phones -> labeled `unknown`.

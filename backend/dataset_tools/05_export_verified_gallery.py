@@ -5,7 +5,7 @@ import shutil
 from pathlib import Path
 
 
-DEFAULT = Path(r"C:\Users\Muneeb\PycharmProjects\Fyp_model\dataset_curated")
+DEFAULT = Path(__import__("os").environ.get("MEYE_DATASET_CURATED", Path(__file__).resolve().parents[2] / "dataset" / "dataset_curated"))
 FOLDERS = {"student": "students", "teacher": "teachers", "unknown": "unknown"}
 SUMMARY = "role assigned_id verified_count target_count missing_count view_breakdown status".split()
 

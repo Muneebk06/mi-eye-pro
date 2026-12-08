@@ -6,8 +6,10 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-RAW = Path(r"C:\Users\Muneeb\PycharmProjects\Fyp_model\DataSet").resolve()
-OUT = Path(r"C:\Users\Muneeb\PycharmProjects\Fyp_model\dataset_curated").resolve()
+# Resolved relative to the mi_eye-pro repo root; override with MEYE_* env vars.
+REPO_ROOT = Path(__file__).resolve().parents[2]
+RAW = Path(os.environ.get("MEYE_DATASET_RAW", REPO_ROOT / "dataset" / "DataSet")).resolve()
+OUT = Path(os.environ.get("MEYE_DATASET_CURATED", REPO_ROOT / "dataset" / "dataset_curated")).resolve()
 VIDEOS = {".mov", ".mp4"}
 IMAGES = {".jpg", ".jpeg", ".png"}
 
