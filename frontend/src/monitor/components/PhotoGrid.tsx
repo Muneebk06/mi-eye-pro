@@ -15,7 +15,7 @@ export default function PhotoGrid({ value, onChange, columns = 2 }: Props) {
   const set = (i: number, url: string | null) => onChange(value.map((x, j) => (j === i ? url : x)));
   const pick = (i: number, f?: File) => { if (f) set(i, URL.createObjectURL(f)); };
   return (
-    <div className="grid gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
+    <div className="enrollment-photos grid gap-3" style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}>
       {value.map((p, i) => (
         <div key={i}>
           <input ref={el => { inputs.current[i] = el; }} type="file" accept="image/*" className="hidden" onChange={e => { pick(i, e.target.files?.[0]); e.target.value = ''; }} />

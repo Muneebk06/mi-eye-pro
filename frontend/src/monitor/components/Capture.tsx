@@ -34,7 +34,7 @@ export function CaptureTile({ seed, label, highlight, onClick, square }: { seed:
 export function CapturePreview({ seed, label, onClose }: { seed: string; label: string; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-[400px]" onClick={e => e.stopPropagation()}>
+      <div className="capture-preview w-full max-w-[400px]" onClick={e => e.stopPropagation()}>
         <div className="flex justify-end mb-2">
           <button onClick={onClose} aria-label="Close" className="w-11 h-11 rounded-full bg-white text-slate-900 flex items-center justify-center active:opacity-70">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>

@@ -1,22 +1,34 @@
 import { useState } from 'react';
-import { Role } from '../types';
-import { ARID_RE } from '../data';
+import { ApiError, ApiUser, authApi } from '@/lib/api';
+
 const logo = '/biit.png';
 
-export function detectRole(id: string): Role {
-  const v = id.trim().toLowerCase();
-  if (ARID_RE.test(v) || v.includes('student')) return 'student';
-  if (v.includes('director')) return 'director';
-  if (v.includes('admin')) return 'admin';
-  return 'teacher';
-}
-const ROLE_LABEL: Record<Role, string> = { teacher: 'Teacher', student: 'Student', admin: 'Admin', director: 'Director' };
-
-export default function Login({ onLogin }: { onLogin: (role: Role) => void }) {
+export default function Login({ onLogin }: { onLogin: (user: ApiUser) => void }) {
   const [id, setId] = useState('');
   const [password, setPassword] = useState('');
   const [show, setShow] = useState(false);
-  const ready = id.trim() && password;
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const ready = Boolean(id.trim() && password && !loading);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!id.trim() || !password || loading) return;
+    setError('');
+    setLoading(true);
+    try {
+      const user = await authApi.login(id, password);
+      onLogin(user);
+    } catch (err) {
+      if (err instanceof ApiError) {
+        setError(err.message);
+      } else {
+        setError('Unable to sign in. Please try again.');
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="login-layout min-h-screen flex flex-col bg-[#F8FAFC]">
@@ -28,27 +40,54 @@ export default function Login({ onLogin }: { onLogin: (role: Role) => void }) {
         <p className="text-white/80 text-xs font-medium mt-1 text-center">Barani Institute of Information Technology</p>
       </div>
 
-      <form onSubmit={e => { e.preventDefault(); if (ready) onLogin(detectRole(id)); }} className="flex-1 px-4 pt-6 pb-8 space-y-4">
+      <form onSubmit={handleSubmit} className="flex-1 px-4 pt-6 pb-8 space-y-4">
         <div>
           <h2 className="title-section !text-xl !font-bold">Sign in</h2>
-          <p className="text-gray-500 text-sm mt-1">Your role is detected automatically.</p>
+          <p className="text-gray-500 text-sm mt-1">Sign in with your BIIT email, ARID No., or Employee No.</p>
         </div>
 
+        {error && (
+          <div role="alert" className="rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold p-3.5">
+            {error}
+          </div>
+        )}
+
         <div>
-          <label htmlFor="identifier" className="label">Email or Arid No.</label>
-          <input id="identifier" autoComplete="username" value={id} onChange={e => setId(e.target.value)} placeholder="name@biit.edu.pk or 2023-ARID-3855" className="field" autoCapitalize="none" />
-          {id.trim() && <span className="tag tag-green mt-2">Signing in as {ROLE_LABEL[detectRole(id)]}</span>}
+          <label htmlFor="identifier" className="label">Email, Arid No., or Employee No.</label>
+          <input
+            id="identifier"
+            autoComplete="username"
+            value={id}
+            disabled={loading}
+            onChange={e => { setId(e.target.value); if (error) setError(''); }}
+            placeholder="name@biit.edu.pk or 2023-ARID-3855"
+            className="field"
+            autoCapitalize="none"
+          />
         </div>
 
         <div>
           <label htmlFor="password" className="label">Password</label>
           <div className="relative">
-            <input id="password" autoComplete="current-password" type={show ? 'text' : 'password'} value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" className="field pr-16" />
-            <button type="button" onClick={() => setShow(!show)} className="absolute right-0 top-0 h-12 px-4 text-xs font-semibold text-gray-500 active:opacity-60">{show ? 'Hide' : 'Show'}</button>
+            <input
+              id="password"
+              autoComplete="current-password"
+              type={show ? 'text' : 'password'}
+              value={password}
+              disabled={loading}
+              onChange={e => { setPassword(e.target.value); if (error) setError(''); }}
+              placeholder="••••••••"
+              className="field pr-16"
+            />
+            <button type="button" onClick={() => setShow(!show)} className="absolute right-0 top-0 h-12 px-4 text-xs font-semibold text-gray-500 active:opacity-60">
+              {show ? 'Hide' : 'Show'}
+            </button>
           </div>
         </div>
 
-        <button type="submit" disabled={!ready} className="btn">Sign In</button>
+        <button type="submit" disabled={!ready} className="btn">
+          {loading ? 'Signing in…' : 'Sign In'}
+        </button>
       </form>
     </div>
   );

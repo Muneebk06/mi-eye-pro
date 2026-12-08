@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { ApiError, ApiUser, authApi, session } from '@/lib/api';
 import { Role, Screen } from './types';
 
 import BottomNav from './components/BottomNav';
@@ -74,8 +75,14 @@ const ADMIN_NAME = 'Nadia Hussain';
 const DIRECTOR_NAME = 'Prof. Tariq Mehmood';
 
 export default function App({ initialRole = null, initialScreen = "dashboard" }: { initialRole?: Role | null; initialScreen?: Screen }) {
-  const [role, setRole] = useState<Role | null>(initialRole);
-  const [screen, setScreen] = useState<Screen>(initialRole ? initialScreen : 'login');
+  const [authUser, setAuthUser] = useState<ApiUser | null>(() => (session.getToken() ? session.getUser() : null));
+  const [authReady, setAuthReady] = useState<boolean>(() => !session.getToken());
+  const [role, setRole] = useState<Role | null>(() => (session.getToken() ? session.getUser()?.role ?? null : null));
+  const [screen, setScreen] = useState<Screen>(() => {
+    const cached = session.getToken() ? session.getUser() : null;
+    if (!cached) return 'login';
+    return initialRole === cached.role ? initialScreen : 'dashboard';
+  });
   const [disputes, setDisputes] = useState<Dispute[]>(INITIAL_DISPUTES);
   const [swaps, setSwaps] = useState<Swap[]>(() => { const w = seedIncomingSwap(); return w ? [w] : []; });
   const [notices, setNotices] = useState<Notice[]>(() => {
@@ -89,7 +96,7 @@ export default function App({ initialRole = null, initialScreen = "dashboard" }:
   const [sessionCourse, setSessionCourse] = useState('all');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [attArid, setAttArid] = useState<string | null>(null);
-  const [pushEnabled, setPushEnabled] = useState(true);
+  const [pushEnabled, setPushEnabled] = useState<boolean>(() => (session.getToken() ? session.getUser()?.push_enabled ?? true : true));
   const [sessionsInit, setSessionsInit] = useState<{ tab: 'sessions' | 'disputes'; k: number }>({ tab: 'sessions', k: 0 });
   const [pwBack, setPwBack] = useState<Screen>('dashboard');
 
@@ -188,7 +195,78 @@ export default function App({ initialRole = null, initialScreen = "dashboard" }:
   const openRemark = (id: string, from: Screen) => { setRemarkId(id); setRemarkBack(from); setScreen('remark'); };
   const openChr = (r: ReportRow) => { chrScroll.current = window.scrollY; setChrRow(r); setScreen('chrDetail'); };
 
-  const logout = () => { window.history.replaceState(null, '', '/login'); setRole(null); setScreen('login'); setSelectedId(null); };
+  useEffect(() => {
+    const token = session.getToken();
+    if (!token) {
+      if (window.location.pathname !== '/login') {
+        window.history.replaceState(null, '', '/login');
+      }
+      setAuthReady(true);
+      return;
+    }
+    let cancelled = false;
+    authApi
+      .me()
+      .then(user => {
+        if (cancelled) return;
+        setAuthUser(user);
+        setRole(user.role);
+        setPushEnabled(user.push_enabled);
+        setScreen(prev => (prev === 'login' ? (initialRole === user.role ? initialScreen : 'dashboard') : prev));
+        if (!window.location.pathname.startsWith('/' + user.role)) {
+          window.history.replaceState(null, '', '/' + user.role);
+        }
+      })
+      .catch(err => {
+        if (cancelled) return;
+        if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
+          authApi.logout();
+          setAuthUser(null);
+          setRole(null);
+          setScreen('login');
+          window.history.replaceState(null, '', '/login');
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAuthReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [initialRole, initialScreen]);
+
+  const handleLogin = (user: ApiUser) => {
+    setAuthUser(user);
+    setRole(user.role);
+    setPushEnabled(user.push_enabled);
+    const targetScreen = initialRole === user.role ? initialScreen : 'dashboard';
+    setScreen(targetScreen);
+    window.history.replaceState(null, '', '/' + user.role);
+  };
+
+  const handleTogglePush = async () => {
+    const prev = pushEnabled;
+    const next = !prev;
+    setPushEnabled(next);
+    if (!session.getToken()) return;
+    try {
+      const saved = await authApi.setPushPreference(next);
+      setPushEnabled(saved);
+      setAuthUser(u => (u ? { ...u, push_enabled: saved } : u));
+    } catch {
+      setPushEnabled(prev);
+    }
+  };
+
+  const logout = () => {
+    authApi.logout();
+    setAuthUser(null);
+    setDrawerOpen(false);
+    window.history.replaceState(null, '', '/login');
+    setRole(null);
+    setScreen('login');
+    setSelectedId(null);
+  };
   const navigate = (s: Screen) => { if (s === 'changePassword') setPwBack(screen); if (s !== 'mySessionHistory' && s !== 'raiseDispute') setSessionCourse('all'); setScreen(s); };
 
   const roleHome = 'dashboard';
@@ -212,20 +290,43 @@ export default function App({ initialRole = null, initialScreen = "dashboard" }:
     ? [alertsItem('teacher'), { label: 'My Swaps', icon: 'swap', screen: 'mySwaps', badge: pendingSwaps }, { label: 'Reports', icon: 'reports', screen: 'reports' }, pwItem]
     : [alertsItem(role ?? 'admin'), pwItem];
   const drawerWho: Record<Role, { name: string; line: string }> = {
-    student: { name: STUDENT.name, line: `Arid No. ${STUDENT.arid} · ${STUDENT.section}` },
-    teacher: { name: TEACHER, line: `Employee No. ${TEACHER_EMP} · Computer Science` },
-    admin: { name: ADMIN_NAME, line: 'Admin' },
-    director: { name: DIRECTOR_NAME, line: 'Director' },
+    student: {
+      name: authUser?.role === 'student' ? authUser.full_name : STUDENT.name,
+      line: authUser?.role === 'student'
+        ? `Arid No. ${authUser.arid_no ?? STUDENT.arid}${authUser.section_code ? ` · ${authUser.section_code}` : ''}`
+        : `Arid No. ${STUDENT.arid} · ${STUDENT.section}`,
+    },
+    teacher: {
+      name: authUser?.role === 'teacher' ? authUser.full_name : TEACHER,
+      line: authUser?.role === 'teacher'
+        ? `Employee No. ${authUser.employee_no ?? TEACHER_EMP}${authUser.department ? ` · ${authUser.department}` : ''}`
+        : `Employee No. ${TEACHER_EMP} · Computer Science`,
+    },
+    admin: {
+      name: authUser?.role === 'admin' ? authUser.full_name : ADMIN_NAME,
+      line: authUser?.role === 'admin' && authUser.department ? `Admin · ${authUser.department}` : 'Admin',
+    },
+    director: {
+      name: authUser?.role === 'director' ? authUser.full_name : DIRECTOR_NAME,
+      line: authUser?.role === 'director' && authUser.department ? `Director · ${authUser.department}` : 'Director',
+    },
   };
 
   const render = () => {
-    if (!role || current === 'login') return <Login onLogin={r => { window.history.replaceState(null, '', '/' + r); setRole(r); setScreen('dashboard'); }} />;
+    if (!authReady && !role) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC] text-sm font-semibold text-gray-500">
+          Restoring session…
+        </div>
+      );
+    }
+    if (!role || current === 'login') return <Login onLogin={handleLogin} />;
     switch (current) {
       case 'dashboard':
-        if (role === 'teacher') return <TeacherHome navigate={navigate} onMenu={openMenu} />;
-        if (role === 'student') return <StudentDashboard navigate={navigate} onMenu={openMenu} onOpenCourse={code => { setSessionCourse(code); setSelectedId(null); setScreen('mySessionHistory'); }} />;
-        if (role === 'director') return <DirectorDashboard navigate={navigate} onMenu={openMenu} />;
-        return <AdminDashboard navigate={navigate} onMenu={openMenu} />;
+        if (role === 'teacher') return <TeacherHome navigate={navigate} onMenu={openMenu} user={authUser} />;
+        if (role === 'student') return <StudentDashboard navigate={navigate} onMenu={openMenu} user={authUser} onOpenCourse={code => { setSessionCourse(code); setSelectedId(null); setScreen('mySessionHistory'); }} />;
+        if (role === 'director') return <DirectorDashboard navigate={navigate} onMenu={openMenu} user={authUser} />;
+        return <AdminDashboard navigate={navigate} onMenu={openMenu} user={authUser} />;
       case 'timetable': return <Timetable navigate={navigate} role={role} onMenu={role === 'student' ? openMenu : undefined} />;
       case 'notifications': return <Notifications navigate={navigate} role={role} extra={notices.filter(n => noticeVisible(n, role))} onOpenRemark={id => openRemark(id, 'notifications')} />;
       case 'disputes': return <DisputeManagement navigate={navigate} onMenu={openMenu} disputes={disputes} onDecide={decideDispute} />;
@@ -263,7 +364,7 @@ export default function App({ initialRole = null, initialScreen = "dashboard" }:
       <RemarkCtx.Provider value={{ remarks, bell, send: sendRemark, markSeen, openRemark }}>
       <div className={role ? "workspace signed-in" : "workspace"}>
         <div className="flex flex-col min-h-screen">
-          <div className="flex-1">{render()}</div>
+          <div className="screen-content flex-1" data-screen={current}>{render()}</div>
           {showBottomNav && <BottomNav current={current} role={role!} navigate={navigate} />}
         </div>
         {role && (
@@ -275,7 +376,7 @@ export default function App({ initialRole = null, initialScreen = "dashboard" }:
             items={drawerItems}
             onClose={() => setDrawerOpen(false)}
             onNavigate={navigate}
-            onTogglePush={() => setPushEnabled(enabled => !enabled)}
+            onTogglePush={handleTogglePush}
             onLogout={logout}
           />
         )}

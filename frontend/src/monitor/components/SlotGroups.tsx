@@ -33,7 +33,7 @@ export function EmptyDay({ iso, onJump }: { iso: string; onJump: (iso: string) =
 
 export function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
   return (
-    <div className="fixed inset-0 z-40 flex items-end justify-center no-print" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="review-sheet fixed inset-0 z-40 flex items-end justify-center no-print" role="dialog" aria-modal="true" aria-label={title}>
       <button aria-label="Close" className="absolute inset-0 bg-black/40" onClick={onClose} />
       <div className="relative w-full bg-white rounded-t-2xl p-5 pb-6 max-h-[85vh] overflow-y-auto" style={{ maxWidth: 430 }}>
         <div className="w-10 h-1 rounded-full bg-gray-300 mx-auto mb-4" />

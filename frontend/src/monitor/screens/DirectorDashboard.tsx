@@ -1,3 +1,4 @@
+import { ApiUser } from '@/lib/api';
 import { Screen } from '../types';
 import { SHORTAGE, reportRows, TREND, SECTIONS, avg, heldPct } from '../data';
 import Header from '../components/Header';
@@ -6,7 +7,7 @@ import MenuList from '../components/MenuList';
 import { IconName } from '../components/Icons';
 const ICON: Record<string, IconName> = { Reports: 'reports', 'Attendance Shortage': 'shortage', 'Class Archive': 'archive' };
 
-export default function DirectorDashboard({ navigate, onMenu }: { navigate: (s: Screen) => void; onMenu: () => void }) {
+export default function DirectorDashboard({ navigate, onMenu, user }: { navigate: (s: Screen) => void; onMenu: () => void; user?: ApiUser | null }) {
   const overall = avg(SECTIONS.map(s => avg(TREND[s])));
   const stats: [string, string][] = [
     ['Overall attendance', `${overall}%`],
@@ -20,7 +21,7 @@ export default function DirectorDashboard({ navigate, onMenu }: { navigate: (s: 
   ];
   return (
     <div className="pb-6">
-      <Header title="Dashboard" showMenu onMenu={onMenu} onNotifications={() => navigate('notifications')} hero={<div><p className="text-sm text-white/90">Good morning,</p><h2 className="text-white text-[22px] font-bold leading-tight">Director Tariq Mehmood</h2></div>} />
+      <Header title="Dashboard" showMenu onMenu={onMenu} onNotifications={() => navigate('notifications')} hero={<div><p className="text-sm text-white/90">Good morning,</p><h2 className="text-white text-[22px] font-bold leading-tight">{user?.full_name ?? 'Director Tariq Mehmood'}</h2></div>} />
       <div className="dashboard-grid px-4 -mt-6 relative z-30 space-y-3">
         <div className="grid grid-cols-3 gap-3">
           {stats.map(([l, v]) => {

@@ -66,7 +66,7 @@ export default function DisputeManagement({ navigate, onMenu, disputes, onDecide
       {evidence && (() => {
         const indexes = detectedCaptures(`${evidence.sessionId}-${evidence.arid}`, evidence.detected);
         return (
-          <div className="fixed inset-0 z-50 bg-gray-900/50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Evidence frames">
+          <div className="review-sheet fixed inset-0 z-50 bg-gray-900/50 flex items-end justify-center" role="dialog" aria-modal="true" aria-label="Evidence frames">
             <button className="absolute inset-0" onClick={() => setEvidence(null)} aria-label="Close evidence" />
             <div className="relative bg-white rounded-t-2xl w-full max-w-[430px] p-4 pb-6">
               <div className="flex items-center justify-between gap-2 mb-3">

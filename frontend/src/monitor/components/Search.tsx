@@ -62,7 +62,7 @@ export function FilterSheet({ open, title = 'Filters', groups, toggles, values, 
   if (!open && wasOpen) setWasOpen(false);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex justify-center items-end" role="dialog" aria-modal="true" aria-label={title}>
+    <div className="review-sheet fixed inset-0 z-50 flex justify-center items-end" role="dialog" aria-modal="true" aria-label={title}>
       <button className="absolute inset-0 bg-gray-900/50" onClick={onClose} aria-label="Close filters" />
       <div className="sheet-in relative w-full max-w-[430px] bg-white rounded-t-[20px] p-4 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-4">

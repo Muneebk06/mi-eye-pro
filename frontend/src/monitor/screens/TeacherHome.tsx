@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { ApiUser } from '@/lib/api';
 import { Screen } from '../types';
 import { TEACHER, TODAY, addDays, courseByCode, dayOf, fmtTime, isWeekday, nowMinutes, rowsOn, scheduleOn, Occ } from '../data';
 import { useSwaps } from '../SwapContext';
 import Header from '../components/Header';
 import { Icon } from '../components/Icons';
 
-interface Props { navigate: (s: Screen) => void; onMenu: () => void }
+interface Props { navigate: (s: Screen) => void; onMenu: () => void; user?: ApiUser | null }
 
 type State = 'upcoming' | 'held' | 'nothld' | 'resched';
 
@@ -23,7 +24,7 @@ const greeting = (now: number) => {
 const dayLabel = (iso: string) => `${dayOf(iso)}, ${Number(iso.slice(8))} ${new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { month: 'short' })}`;
 const inMins = (m: number) => (m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60} min` : ''}`);
 
-export default function TeacherHome({ navigate, onMenu }: Props) {
+export default function TeacherHome({ navigate, onMenu, user }: Props) {
   const { swaps } = useSwaps();
   const [now, setNow] = useState(nowMinutes);
   useEffect(() => {
@@ -63,7 +64,7 @@ export default function TeacherHome({ navigate, onMenu }: Props) {
         showMenu
         onMenu={onMenu}
         onNotifications={() => navigate('notifications')}
-        hero={<div><p className="text-sm text-white/90">{greeting(now)}</p><h2 className="text-white text-[22px] font-bold leading-tight">{TEACHER}</h2><p className="text-xs text-white/80 mt-0.5">Employee No. EMP-1001</p></div>}
+        hero={<div><p className="text-sm text-white/90">{greeting(now)}</p><h2 className="text-white text-[22px] font-bold leading-tight">{user?.full_name ?? TEACHER}</h2><p className="text-xs text-white/80 mt-0.5">Employee No. {user?.employee_no ?? 'EMP-1001'}</p></div>}
       />
       <div className="dashboard-grid px-4 -mt-6 relative z-30 space-y-3">
         <div className="card" style={{ borderLeft: '4px solid #166534' }}>

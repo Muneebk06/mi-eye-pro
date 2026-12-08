@@ -140,7 +140,8 @@ button, input, select, textarea { font-family: inherit; }
   .admin-grid > :first-child {grid-column:1/-1}
   .admin-grid > button {width:fit-content}
   .drawer-frame {max-width:none}
-  .class-action {left:calc(50% + var(--rail)/2);bottom:0!important;max-width:540px}
+  .workspace .screen-content .class-action {position:static;translate:none;max-width:var(--page-width,1100px);margin:16px auto 0;border:0;background:transparent}
+  .class-action .btn {width:auto;min-width:180px}
   .login-layout {min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:white}
   .login-layout > div:first-child {align-self:stretch;justify-content:center;border-radius:0!important;padding:48px!important}
   .login-layout h1 {font-size:clamp(28px,3vw,48px);max-width:560px}
@@ -148,4 +149,26 @@ button, input, select, textarea { font-family: inherit; }
   .workspace .title-page {font-size:25px}
   ::-webkit-scrollbar {width:8px}
   ::-webkit-scrollbar-thumb {background:#bccbc1;border-radius:8px}
+}
+
+
+.drawer-frame aside {height:100dvh;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.drawer-frame [role=alertdialog] > div {max-width:380px}
+.review-sheet > div:last-child {max-height:85dvh;overflow-y:auto}
+.field {min-width:0}
+@media screen and (min-width:860px) {
+  .screen-content {--page-width:1100px}
+  .screen-content[data-screen=dashboard] {--page-width:1440px}
+  .screen-content:is([data-screen=changePassword],[data-screen=upload],[data-screen=raiseDispute],[data-screen=registerStudent],[data-screen=remark],[data-screen=reschedule],[data-screen=swapRequest]),
+  .screen-content:has(.enrollment-photos) {--page-width:800px}
+  .workspace .screen-content header > div,
+  .workspace .screen-content > div > .px-4 {max-width:var(--page-width);margin-inline:auto}
+  .enrollment-photos {max-width:440px}
+  .drawer-frame aside {width:320px}
+  .drawer-frame aside > div:first-child {padding-top:24px!important}
+  .workspace .review-sheet {align-items:center;padding:24px}
+  .workspace .review-sheet > div:last-child {max-width:620px!important;border-radius:16px}
+  .capture-preview {max-width:min(760px,95vh)}
+  .print-area {--report-columns: minmax(40px,.45fr) minmax(65px,.85fr) minmax(130px,2fr) minmax(90px,1fr) minmax(68px,.8fr) minmax(100px,1.2fr)}
+  .print-area [style*="grid-template-columns"] {font-size:14px;padding:12px}
 }

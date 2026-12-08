@@ -1,8 +1,9 @@
+import { ApiUser } from '@/lib/api';
 import { Screen } from '../types';
 import { SHORTAGE, reportRows } from '../data';
 import Header from '../components/Header';
 
-export default function AdminDashboard({ navigate, onMenu }: { navigate: (s: Screen) => void; onMenu?: () => void }) {
+export default function AdminDashboard({ navigate, onMenu, user }: { navigate: (s: Screen) => void; onMenu?: () => void; user?: ApiUser | null }) {
   const ready = reportRows([]).filter(r => r.status !== 'Not Held').length;
   const links: [string, string, string, Screen][] = [
     ['Reports', `${ready} classes with activity analysis`, '', 'reports'],
@@ -16,7 +17,7 @@ export default function AdminDashboard({ navigate, onMenu }: { navigate: (s: Scr
       <div className="dashboard-grid admin-grid px-4 pt-4 space-y-4">
         <div>
           <p className="text-gray-500 text-sm">Good morning,</p>
-          <h2 className="text-gray-900 text-xl font-bold">Admin Nadia Hussain</h2>
+          <h2 className="text-gray-900 text-xl font-bold">{user?.full_name ?? 'Admin Nadia Hussain'}</h2>
         </div>
         <div className="card">
           <h3 className="label">Today's overview</h3>

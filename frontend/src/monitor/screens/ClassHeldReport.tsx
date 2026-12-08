@@ -6,7 +6,7 @@ import { useSticky, matches, SearchBar, NoResults } from '../components/Search';
 import { DateField, EmptyDay, SlotBand, groupBySlot } from '../components/SlotGroups';
 const logo = '/biit.png';
 
-const COLS = '18px 38px minmax(0,1fr) 54px 42px 62px';
+const COLS = 'var(--report-columns, 18px 38px minmax(0,1fr) 54px 42px 62px)';
 const ROW_BG = { 'Held On Time': '#fff', Late: '#FFFBEB', 'Not Held': '#FEE2E2' } as const;
 const ROW_EDGE = { 'Held On Time': 'transparent', Late: '#D97706', 'Not Held': '#B91C1C' } as const;
 const CHIP: Record<ReportRow['status'], { bg: string; fg: string }> = {

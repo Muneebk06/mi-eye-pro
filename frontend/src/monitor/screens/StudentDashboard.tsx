@@ -1,3 +1,4 @@
+import { ApiUser } from '@/lib/api';
 import { Screen } from '../types';
 import { STUDENT } from '../data';
 import Header from '../components/Header';
@@ -13,11 +14,11 @@ const ATT = [
   { code: 'HU-101', name: 'Pakistan Studies', v: 94 },
 ];
 
-export default function StudentDashboard({ navigate, onOpenCourse, onMenu }: { navigate: (s: Screen) => void; onMenu: () => void; onOpenCourse: (code: string) => void }) {
+export default function StudentDashboard({ navigate, onOpenCourse, onMenu, user }: { navigate: (s: Screen) => void; onMenu: () => void; onOpenCourse: (code: string) => void; user?: ApiUser | null }) {
   
   return (
     <div className="pb-6">
-      <Header title="Dashboard" showMenu onMenu={onMenu} onNotifications={() => navigate('notifications')} hero={<div><p className="text-sm text-white/90">Good morning,</p><h2 className="text-white text-[22px] font-bold leading-tight">{STUDENT.name}</h2><p className="text-xs text-white/90 mt-0.5">Arid No. {STUDENT.arid}</p></div>} />
+      <Header title="Dashboard" showMenu onMenu={onMenu} onNotifications={() => navigate('notifications')} hero={<div><p className="text-sm text-white/90">Good morning,</p><h2 className="text-white text-[22px] font-bold leading-tight">{user?.full_name ?? STUDENT.name}</h2><p className="text-xs text-white/90 mt-0.5">Arid No. {user?.arid_no ?? STUDENT.arid}{user?.section_code ? ` · ${user.section_code}` : ''}</p></div>} />
       <div className="dashboard-grid px-4 -mt-6 relative z-30 space-y-3">
         <div className="card" style={{ borderLeft: '4px solid #166534' }}>
           <h3 className="label !mb-1 !text-gray-600">Next class</h3>
