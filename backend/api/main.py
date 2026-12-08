@@ -17,7 +17,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .db import engine
-from .routers import admin, auth, timetable
+from .routers import admin, attendance, auth, disputes, timetable
 
 STORAGE_DIR = Path(__file__).resolve().parents[1] / "storage"
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
@@ -38,6 +38,8 @@ app.mount("/media", StaticFiles(directory=str(STORAGE_DIR)), name="media")
 app.include_router(auth.router)
 app.include_router(admin.router)
 app.include_router(timetable.router)
+app.include_router(attendance.router)
+app.include_router(disputes.router)
 
 
 @app.get("/api/health")
