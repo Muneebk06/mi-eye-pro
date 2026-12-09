@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AdminUserItem,
   CourseItem,
+  UserPhotoItem,
   adminApi,
   mediaUrl,
 } from '@/lib/api';
@@ -18,7 +19,7 @@ import {
   matches,
   useSticky,
 } from '../components/Search';
-import { ConfirmDialog } from './ManageList';
+import { ConfirmDialog, EmbeddingStatusBar } from './ManageList';
 
 const DEFAULT_DEPARTMENTS = ['Computer Science', 'Software Engineering', 'Artificial Intelligence', 'Humanities'];
 const nb = (s: string) => s.replace(/-/g, '\u2011');
@@ -46,6 +47,7 @@ function TeacherForm({
   const editing = !!initial;
   const [photos, setPhotos] = useState<(string | null)[]>([null, null, null, null]);
   const [photoFiles, setPhotoFiles] = useState<(File | null)[]>([null, null, null, null]);
+  const [savedPhotos, setSavedPhotos] = useState<UserPhotoItem[]>([]);
   const [name, setName] = useState(initial?.full_name ?? '');
   const [empNo, setEmpNo] = useState(initial?.employee_no ?? '');
   const [email, setEmail] = useState(initial?.email ?? '');
@@ -70,6 +72,7 @@ function TeacherForm({
           if (idx >= 0 && idx < 4) slots[idx] = mediaUrl(p.url || p.photo_path);
         });
         setPhotos(slots);
+        setSavedPhotos(res.photos);
       })
       .catch(() => {});
     return () => {
@@ -134,6 +137,13 @@ function TeacherForm({
         <p className="text-xs text-gray-500 mt-2">
           Used for teacher CHR face recognition · {photos.filter(Boolean).length}/4 selected
         </p>
+        {initial && (
+          <EmbeddingStatusBar
+            userId={initial.user_id}
+            savedPhotos={savedPhotos}
+            onPhotosUpdated={setSavedPhotos}
+          />
+        )}
       </div>
 
       <div className="card space-y-4">

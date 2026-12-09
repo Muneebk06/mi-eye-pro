@@ -963,3 +963,120 @@ export const notificationsApi = {
     return apiFetch<{ updated_count: number }>('/api/notifications/read-all', { method: 'PATCH' });
   },
 };
+
+/* ---------- AI Orchestration & Live Camera Streams ---------- */
+export type AiVideoMode = 'all' | 'attendance' | 'teacher_chr' | 'activity' | 'teacher_tracking';
+
+export interface AiRuntimeProfile {
+  tier: number;
+  gpu_name: string;
+  vram_gb: number;
+  has_tensor_cores: boolean;
+  device: string;
+  use_fp16: boolean;
+  phone_imgsz: number;
+  pose_imgsz: number;
+  sample_fps: number;
+  tracker_config: string;
+  onnx_providers: string[];
+}
+
+export interface AiJobItem {
+  job_id: string;
+  task_type: 'session_video' | 'gate_video' | 'extract_embeddings' | string;
+  session_id: number | null;
+  camera_id: number | null;
+  user_id: number | null;
+  mode: string | null;
+  status: 'queued' | 'running' | 'completed' | 'failed';
+  progress_msg: string;
+  result: Record<string, unknown> | null;
+  error: string | null;
+  created_at: string;
+  started_at: string | null;
+  finished_at: string | null;
+}
+
+export interface AiLiveStreamInfo {
+  camera_id: number;
+  source: string;
+  position: string;
+  session_id: number | null;
+  started_at: string;
+  last_tick_at: string | null;
+  last_faces_seen: number;
+}
+
+export interface AiStatusResponse {
+  runtime: AiRuntimeProfile;
+  active_onnx_provider: string;
+  active_camera_ids: number[];
+  active_streams: AiLiveStreamInfo[];
+  recent_jobs: AiJobItem[];
+}
+
+/** Build authenticated MJPEG stream URL for `<img src={liveCameraUrl(id)} />`. */
+export function liveCameraUrl(cameraId: number, cacheBust?: number): string {
+  const token = session.getToken() ?? '';
+  const extra = cacheBust ? `&t=${cacheBust}` : '';
+  return `${API_BASE_URL}/api/ai/cameras/${cameraId}/live?token=${encodeURIComponent(token)}${extra}`;
+}
+
+export const aiApi = {
+  getStatus() {
+    return apiFetch<AiStatusResponse>('/api/ai/status');
+  },
+  enrollUser(userId: number) {
+    return apiFetch<{ job_id: string; status: string; user_id: number }>(`/api/ai/enroll/${userId}`, {
+      method: 'POST',
+    });
+  },
+  processSessionVideo(sessionId: number, file: File, mode: AiVideoMode = 'all', cameraId?: number) {
+    const fd = new FormData();
+    fd.append('video', file);
+    fd.append('mode', mode);
+    if (cameraId !== undefined) fd.append('camera_id', String(cameraId));
+    return apiFetch<{
+      job_id: string;
+      status: string;
+      session_id: number;
+      mode: string;
+      video_path: string;
+    }>(`/api/ai/sessions/${sessionId}/process-video`, {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  processGateVideo(file: File, cameraId?: number, checkDate?: string) {
+    const fd = new FormData();
+    fd.append('video', file);
+    if (cameraId !== undefined) fd.append('camera_id', String(cameraId));
+    if (checkDate) fd.append('check_date', checkDate);
+    return apiFetch<{
+      job_id: string;
+      status: string;
+      video_path: string;
+      check_date: string;
+    }>('/api/ai/gate/process-video', {
+      method: 'POST',
+      body: fd,
+    });
+  },
+  listJobs(params?: { limit?: number; session_id?: number }) {
+    return apiFetch<AiJobItem[]>(`/api/ai/jobs${buildQuery(params)}`);
+  },
+  getJob(jobId: string) {
+    return apiFetch<AiJobItem>(`/api/ai/jobs/${jobId}`);
+  },
+  startLive(cameraId: number, body?: { stream_url_override?: string; session_id?: number }) {
+    return apiFetch<{ camera_id: number; active: boolean; source: string }>(`/api/ai/cameras/${cameraId}/start-live`, {
+      method: 'POST',
+      body: JSON.stringify(body ?? {}),
+    });
+  },
+  stopLive(cameraId: number) {
+    return apiFetch<{ camera_id: number; active: boolean }>(`/api/ai/cameras/${cameraId}/stop-live`, {
+      method: 'POST',
+    });
+  },
+};

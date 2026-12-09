@@ -17,7 +17,7 @@ from sqlalchemy import text
 
 from .config import settings
 from .db import engine
-from .routers import admin, attendance, auth, disputes, notifications, reports, schedule, timetable
+from .routers import admin, ai, attendance, auth, disputes, notifications, reports, schedule, timetable
 
 STORAGE_DIR = Path(__file__).resolve().parents[1] / "storage"
 STORAGE_DIR.mkdir(parents=True, exist_ok=True)
@@ -43,6 +43,7 @@ app.include_router(disputes.router)
 app.include_router(schedule.router)
 app.include_router(reports.router)
 app.include_router(notifications.router)
+app.include_router(ai.router)
 
 
 @app.get("/api/health")

@@ -2,12 +2,14 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   AdminUserItem,
   SectionItem,
+  UserPhotoItem,
   adminApi,
   mediaUrl,
 } from '@/lib/api';
 import { Screen } from '../types';
 import Header from '../components/Header';
 import PhotoGrid from '../components/PhotoGrid';
+import { EmbeddingStatusBar } from './ManageList';
 
 const ARID_RE = /^\d{4}-ARID-\d{4}$/i;
 const DEFAULT_DISCIPLINES = ['BSAI', 'BSCS', 'BSSE', 'BSIT'];
@@ -71,6 +73,7 @@ export function StudentForm({ initial, sections, onSave, saveLabel }: FormProps)
   const editing = !!initial;
   const [photos, setPhotos] = useState<(string | null)[]>([null, null, null, null]);
   const [photoFiles, setPhotoFiles] = useState<(File | null)[]>([null, null, null, null]);
+  const [savedPhotos, setSavedPhotos] = useState<UserPhotoItem[]>([]);
   const [arid, setArid] = useState(initial?.arid_no ?? '');
   const [name, setName] = useState(initial?.full_name ?? '');
   const [email, setEmail] = useState(initial?.email ?? '');
@@ -96,6 +99,7 @@ export function StudentForm({ initial, sections, onSave, saveLabel }: FormProps)
           if (idx >= 0 && idx < 4) slots[idx] = mediaUrl(p.url || p.photo_path);
         });
         setPhotos(slots);
+        setSavedPhotos(res.photos);
       })
       .catch(() => {});
     return () => {
@@ -194,6 +198,13 @@ export function StudentForm({ initial, sections, onSave, saveLabel }: FormProps)
         <p className="text-xs text-gray-500 mt-2">
           Used for ArcFace512 recognition · {photos.filter(Boolean).length}/4 selected
         </p>
+        {initial && (
+          <EmbeddingStatusBar
+            userId={initial.user_id}
+            savedPhotos={savedPhotos}
+            onPhotosUpdated={setSavedPhotos}
+          />
+        )}
       </div>
 
       <div className="card space-y-4">

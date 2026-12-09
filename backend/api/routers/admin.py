@@ -654,7 +654,12 @@ def upload_user_photos(
         )
 
     db.commit()
-    return {"user_id": user_id, "uploaded": len(saved), "photos": saved}
+
+    # Non-blocking background ArcFace512 embedding extraction so has_embedding turns true automatically
+    from backend.cv.worker import get_ai_worker
+
+    job = get_ai_worker().enqueue_extract_embeddings(user_id)
+    return {"user_id": user_id, "uploaded": len(saved), "photos": saved, "embedding_job_id": job["job_id"]}
 
 
 @router.get("/users/{user_id}/photos")

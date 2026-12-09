@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { UserPhotoItem, adminApi, aiApi } from '@/lib/api';
 import Header from '../components/Header';
 import {
   FilterChips,
@@ -10,6 +11,106 @@ import {
   matches,
   useSticky,
 } from '../components/Search';
+
+export function EmbeddingStatusBar({
+  userId,
+  savedPhotos,
+  onPhotosUpdated,
+}: {
+  userId: number;
+  savedPhotos: UserPhotoItem[];
+  onPhotosUpdated?: (photos: UserPhotoItem[]) => void;
+}) {
+  const [extracting, setExtracting] = useState(false);
+  const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [errMsg, setErrMsg] = useState<string | null>(null);
+
+  const totalSaved = savedPhotos.length;
+  const readyCount = savedPhotos.filter(p => p.has_embedding).length;
+  const allReady = totalSaved > 0 && readyCount === totalSaved;
+  const pendingExtraction = extracting || (totalSaved > 0 && readyCount < totalSaved);
+
+  useEffect(() => {
+    if (!pendingExtraction) return;
+    let cancelled = false;
+    const timer = setInterval(async () => {
+      try {
+        if (activeJobId) {
+          const job = await aiApi.getJob(activeJobId);
+          if (job.status === 'failed') {
+            if (!cancelled) {
+              setExtracting(false);
+              setActiveJobId(null);
+              setErrMsg(job.error || 'Embedding extraction failed');
+            }
+            return;
+          }
+          if (job.status === 'completed') {
+            const res = await adminApi.getUserPhotos(userId);
+            if (!cancelled) {
+              onPhotosUpdated?.(res.photos);
+              setExtracting(false);
+              setActiveJobId(null);
+            }
+            return;
+          }
+        } else {
+          const res = await adminApi.getUserPhotos(userId);
+          if (!cancelled) {
+            onPhotosUpdated?.(res.photos);
+            if (res.photos.length > 0 && res.photos.every(p => p.has_embedding)) {
+              setExtracting(false);
+            }
+          }
+        }
+      } catch {
+        // ignore transient poll failures
+      }
+    }, 2000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, [pendingExtraction, activeJobId, userId, onPhotosUpdated]);
+
+  const handleReExtract = async () => {
+    if (extracting || totalSaved === 0) return;
+    setExtracting(true);
+    setErrMsg(null);
+    try {
+      const res = await aiApi.enrollUser(userId);
+      setActiveJobId(res.job_id);
+    } catch (err) {
+      setExtracting(false);
+      setErrMsg(err instanceof Error ? err.message : 'Could not trigger embedding extraction');
+    }
+  };
+
+  if (totalSaved === 0) return null;
+
+  return (
+    <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
+      <div className="flex items-center justify-between gap-2 flex-wrap">
+        <div className="flex items-center gap-2">
+          {allReady && !extracting ? (
+            <span className="tag tag-green">ArcFace Ready ({readyCount}/{totalSaved})</span>
+          ) : (
+            <span className="tag tag-amber">Extracting... ({readyCount}/{totalSaved})</span>
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={extracting}
+          onClick={handleReExtract}
+          className="min-h-8 px-3 rounded-lg border border-gray-300 bg-white text-xs font-semibold text-gray-700 active:bg-gray-100 disabled:opacity-50"
+        >
+          {extracting ? 'Extracting…' : 'Re-extract Embeddings'}
+        </button>
+      </div>
+      {errMsg && <p className="text-xs text-red-700 font-semibold">{errMsg}</p>}
+    </div>
+  );
+}
 
 export function ConfirmDialog({
   title,
