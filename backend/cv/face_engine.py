@@ -294,7 +294,7 @@ class FaceEngine:
         self.det_size = det_size
         self._app: Any = None
         self.providers: List[str] = []
-        self._model_lock = threading.Lock()
+        self._model_lock = threading.RLock()
 
     @classmethod
     def instance(cls) -> "FaceEngine":
